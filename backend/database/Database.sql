@@ -75,6 +75,15 @@ CREATE TABLE teaching_logs (
     FOREIGN KEY (staff_id) REFERENCES users(user_id),
     FOREIGN KEY (reviewed_by) REFERENCES users(user_id)
 );
+-- Preventing invalid timing 
+ALTER TABLE schedules
+ADD CONSTRAINT chk_schedule_time
+CHECK (end_time > start_time);
+
+-- Making sure that one schedule should have only one teaching log
+ALTER TABLE teaching_logs
+ADD CONSTRAINT unique_schedule_log
+UNIQUE (schedule_id);
 USE Manangementsystem;
 
 -- 1. Insert 5 users
