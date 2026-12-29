@@ -6,6 +6,7 @@ const PORT = process.env.PORT || 8000;
 
 
 const courseRouter = require('./routes/course.route');
+const weeklyScheduleRouter = require('./routes/W_schedule.route');
 
 app.use(express.json())
 
@@ -21,7 +22,11 @@ app.use('/schedule',n)
 const staffRouter = require('./routes/staff.route');
 app.use('/staff', staffRouter);
 
+const o = require('./routes/D_schedule.route');
+app.use('/schedule', o);
+
 app.use('/course', courseRouter);
+app.use('/schedule/weekly', weeklyScheduleRouter);
 
 app.listen(PORT , (err) => {
     console.log(`Server is running on port : ${PORT}`)
