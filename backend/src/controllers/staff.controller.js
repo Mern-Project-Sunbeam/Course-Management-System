@@ -1,4 +1,3 @@
-const bcrypt = require('bcryptjs');
 const db = require('../config/db');
 
 const addStaff = async (req, res) => {
@@ -18,15 +17,14 @@ const addStaff = async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
+    // TODO: Re-enable bcrypt.hash(password, 10) after testing
     const sql =
       "INSERT INTO users (name, email, password, phone, designation, role, status) VALUES (?, ?, ?, ?, ?, 'Staff', 'Active')";
 
     const [result] = await db.execute(sql, [
       name,
       email,
-      hashedPassword,
+      password,
       phone,
       designation,
     ]);

@@ -7,12 +7,13 @@ const {
   updateModule,
   deleteModule,
 } = require('../controllers/module.controller');
+const { authenticate, authorise } = require('../middleware/auth.middleware');
 
 // ------------------ module routers ---------------
-router.post('/add', addModule);
-router.get('/course/:courseId', getModulesByCourse);
-router.get('/:moduleId', getModuleById);
-router.put('/:moduleId', updateModule);
-router.delete('/:moduleId', deleteModule);
+router.post('/add', authenticate, authorise('Admin'), addModule);
+router.get('/course/:courseId', authenticate, authorise('Admin', 'Staff'), getModulesByCourse);
+router.get('/:moduleId', authenticate, authorise('Admin', 'Staff'), getModuleById);
+router.put('/:moduleId', authenticate, authorise('Admin'), updateModule);
+router.delete('/:moduleId', authenticate, authorise('Admin'), deleteModule);
 
 module.exports = router;
