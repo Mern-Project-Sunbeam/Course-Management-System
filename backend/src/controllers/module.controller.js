@@ -1,5 +1,17 @@
 const db = require('../config/db');
 
+// Map API status values (upcoming, ongoing, completed) to DB ENUM values (Planned, Ongoing, Completed)
+const STATUS_MAP = {
+  upcoming: 'Planned',
+  planned: 'Planned',
+  ongoing: 'Ongoing',
+  completed: 'Completed',
+};
+
+const normalizeStatus = (status) => {
+  if (status === undefined || status === null) return null;
+  return STATUS_MAP[String(status).trim().toLowerCase()] || null;
+};
 
 // POST /module/add
 const addModule = async (req, res) => {
