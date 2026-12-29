@@ -179,17 +179,17 @@ const updateScheduleById = async (req, res) => {
         const nextSessionType = sessionType ?? session_type;
 
         const updatedScheduleDate =
-            nextScheduleDate !== null ? nextScheduleDate : existing[0].schedule_date;
+            nextScheduleDate ??  existing[0].schedule_date;
         const updatedStartTime =
-            nextStartTime !== null ? nextStartTime : existing[0].start_time;
+            nextStartTime ??  existing[0].start_time;
         const updatedEndTime =
-            nextEndTime !== null ? nextEndTime : existing[0].end_time;
+            nextEndTime ??  existing[0].end_time;
         const updatedSession =
-            nextSessionType !== null ? nextSessionType : existing[0].session_type;
+            nextSessionType ?? existing[0].session_type;
         const updatedTopic =
-            topic !== null ? topic : existing[0].topic;
+            topic ?? existing[0].topic;
         const updatedStatus =
-            dbStatus !== null ? dbStatus : existing[0].status;
+            dbStatus ?? existing[0].status;
 
         const sql =
             "UPDATE schedules SET schedule_date = ?, start_time = ?, end_time = ?, session_type = ?, topic = ?, status = ? WHERE schedule_id = ?"
@@ -221,21 +221,44 @@ const deleteScheduleById = async (req, res) => {
     try {
         const { scheduleId } = req.params;
 
-        const sql = "DELETE FROM schedules WHERE schedule_id = ?";
-        const [rs] = await db.execute(sql, [scheduleId]);
-
-        if (rs.affectedRows === 0) {
+        const [existing] = await db.execute(
+            "SELECT schedule_id FROM schedules WHERE schedule_id = ?",
+            [scheduleId]
+        );
+        if (existing.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Schedule not found",
             });
         }
 
+        const [logs] = await db.execute(
+            "SELECT COUNT(*) AS count FROM teaching_logs WHERE schedule_id = ?",
+            [scheduleId]
+        );
+        if (logs[0].count > 0) {
+            return res.status(409).json({
+                success: false,
+                message: "Cannot delete schedule while dependent teaching logs exist",
+            });
+        }
+
+        await db.execute(
+            "DELETE FROM schedules WHERE schedule_id = ?",
+            [scheduleId]
+        );
+
         return res.status(200).json({
             success: true,
             message: "Schedule deleted successfully",
         });
     } catch (error) {
+        if (error.code === "ER_ROW_IS_REFERENCED_2") {
+            return res.status(409).json({
+                success: false,
+                message: "Cannot delete schedule while dependent teaching logs exist",
+            });
+        }
         return res.status(500).json({
             success: false,
             message: error.message,
