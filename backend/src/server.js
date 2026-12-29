@@ -3,6 +3,10 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const express = require('express')
 const app = express()
 const PORT = process.env.PORT || 8000;
+
+
+const courseRouter = require('./routes/course.route');
+
 app.use(express.json())
 
 // --- Module Router ----
@@ -17,10 +21,7 @@ app.use('/schedule',n)
 const staffRouter = require('./routes/staff.route');
 app.use('/staff', staffRouter);
 
-// --- Login Router ---
-const logIn = require('./routes/login.route')
-app.use('/signIn' , logIn)
-
+app.use('/course', courseRouter);
 
 app.listen(PORT , (err) => {
     console.log(`Server is running on port : ${PORT}`)
