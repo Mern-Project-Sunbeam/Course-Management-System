@@ -73,7 +73,7 @@ const addStaff = async (req, res) => {
         console.log("Error : ",error)
         return res.status(500).json({
             success : false,
-            message : err.message,
+            message : error.message,
         })
     }
  }

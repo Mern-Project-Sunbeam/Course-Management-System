@@ -7,9 +7,9 @@ const addCourse = async (req, res) => {
         const {
             courseName,
             description = null,
-            start_date = null,
-            end_date = null,
-            total_planned_hours = null,
+            startDate = null,
+            endDate = null,
+            totalPlannedHours = null,
             status = 'Planned',
         } = req.body
         if (!courseName) {
@@ -28,7 +28,7 @@ const addCourse = async (req, res) => {
         }
 
         const sql = 'insert into courses(course_name,description,start_date,end_date,total_planned_hours,status) values(?,?,?,?,?,?)'
-        const [result] = await db.execute(sql, [courseName, description, start_date, end_date, total_planned_hours, status])
+        const [result] = await db.execute(sql, [courseName, description, startDate, endDate, totalPlannedHours, status])
 
         return res.status(201).json({
             success: true,
@@ -37,9 +37,9 @@ const addCourse = async (req, res) => {
                 courseId: result.insertId,
                 courseName,
                 description,
-                start_date,
-                end_date,
-                total_planned_hours,
+                startDate,
+                endDate,
+                totalPlannedHours,
                 status
             }
         })
@@ -182,6 +182,12 @@ const updateCourseById = async (req, res) => {
         })
     } catch (err) {
         console.log("Error : ", err)
+        if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+            return res.status(409).json({
+                success: false,
+                message: 'Cannot delete course while dependent schedules or modules exist',
+            })
+        }
         return res.status(500).json({
             success: false,
             message: err.message
@@ -220,6 +226,12 @@ const deleteById = async (req, res) => {
         })
     } catch (err) {
         console.log("Error : ", err)
+        if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+            return res.status(409).json({
+                success: false,
+                message: 'Cannot delete course while dependent schedules or modules exist',
+            })
+        }
         return res.status(500).json({
             success: false,
             message: err.message
