@@ -1,14 +1,13 @@
 
 const path = require('path');
 
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
-const express = require('express')
-const app = express()
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+// Load environment variables
+require('dotenv').config({
+    path: path.resolve(__dirname, '../../.env')
+});
 
 const express = require('express');
 const app = express();
-
 
 const PORT = process.env.PORT || 8000;
 
@@ -27,16 +26,16 @@ const loginRouter = require('./routes/login.route');
 app.use('/auth/login', loginRouter);
 
 // --- Module Router ---
-const m = require('./routes/module.route');
-app.use('/module', m);
+const moduleRouter = require('./routes/module.route');
+app.use('/module', moduleRouter);
 
 // --- Weekly Schedule Router ---
 const weeklyScheduleRouter = require('./routes/W_schedule.route');
 app.use('/schedule/weekly', weeklyScheduleRouter);
 
 // --- Daily Schedule Router ---
-const n = require('./routes/D_schedule.route');
-app.use('/schedule', n);
+const dailyScheduleRouter = require('./routes/D_schedule.route');
+app.use('/schedule', dailyScheduleRouter);
 
 // --- Staff Router ---
 const staffRouter = require('./routes/staff.route');
@@ -48,5 +47,5 @@ app.use('/course', courseRouter);
 
 // --- Start Server ---
 app.listen(PORT, () => {
-    console.log(`Server is running on port : ${PORT}`);
+    console.log(`Server is running on port: ${PORT}`);
 });
