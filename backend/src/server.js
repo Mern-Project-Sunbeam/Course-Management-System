@@ -6,6 +6,7 @@ const PORT = process.env.PORT || 8000;
 
 
 const courseRouter = require('./routes/course.route');
+const weeklyScheduleRouter = require('./routes/W_schedule.route');
 
 app.use(express.json())
 
@@ -14,8 +15,9 @@ const m = require('./routes/module.route');
 app.use('/module' , m);
 
 // --- Schedule Router ---
+app.use('/schedule/weekly', weeklyScheduleRouter);
 const n = require('./routes/D_schedule.route');
-app.use('/schedule',n)
+app.use('/schedule', n);
 
 // --- Staff Router ---
 const staffRouter = require('./routes/staff.route');
