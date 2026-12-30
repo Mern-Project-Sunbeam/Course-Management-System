@@ -1,9 +1,8 @@
-
 const path = require('path');
 
 // Load environment variables
 require('dotenv').config({
-    path: path.resolve(__dirname, '../../.env')
+    path: path.resolve(__dirname, '../.env')
 });
 
 const express = require('express');
@@ -48,6 +47,10 @@ app.use('/course', courseRouter);
 // --- Teaching Log Router ---
 const teachingLogRouter = require('./routes/teachingLog.route');
 app.use('/logs', teachingLogRouter);
+
+// --- DashBoard Router --- 
+const dashboard = require('./routes/dashboard.route')
+app.use('/dashboard' , dashboard)
 
 // --- Start Server ---
 app.listen(PORT, () => {
