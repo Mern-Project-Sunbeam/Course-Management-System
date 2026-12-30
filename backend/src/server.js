@@ -1,5 +1,5 @@
 const path = require('path')
-require('dotenv').config({ path: path.join(__dirname, '../../.env') })
+require('dotenv').config({ path: path.join(__dirname, '../.env') })
 const express = require('express')
 const app = express()
 const PORT = process.env.PORT || 8000;
@@ -16,6 +16,7 @@ const m = require('./routes/module.route');
 app.use('/module' , m);
 
 // --- Schedule Router ---
+const weeklyScheduleRouter = require('./routes/W_schedule.route')
 app.use('/schedule/weekly', weeklyScheduleRouter);
 const n = require('./routes/D_schedule.route');
 app.use('/schedule', n);
