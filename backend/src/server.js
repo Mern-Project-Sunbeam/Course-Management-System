@@ -45,6 +45,10 @@ app.use('/staff', staffRouter);
 const courseRouter = require('./routes/course.route');
 app.use('/course', courseRouter);
 
+// --- Teaching Log Router ---
+const teachingLogRouter = require('./routes/teachingLog.route');
+app.use('/logs', teachingLogRouter);
+
 // --- Start Server ---
 app.listen(PORT, () => {
     console.log(`Server is running on port: ${PORT}`);
