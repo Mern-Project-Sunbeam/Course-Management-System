@@ -31,7 +31,7 @@ const logIn = async (req, res) => {
         message: 'Account is inactive. Contact admin.',
       });
     }
-    const isMatch = await bcrypt.compare(password , user.password)
+    const isMatch = await bcrypt.compare(password, user.password)
     if (!isMatch) {
       return res.status(401).json({
         success: false,

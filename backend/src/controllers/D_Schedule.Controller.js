@@ -110,6 +110,53 @@ const getSchedules = async (req, res) => {
         })
     }
 }
+// GET /schedule/my
+const getMySchedules = async (req, res) => {
+    try {
+        const staffId = req.user?.userId;
+        if (!staffId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized: user ID missing in token',
+            });
+        }
+
+        const sql = `
+            SELECT
+                s.schedule_id,
+                s.course_id,
+                c.course_name,
+                s.module_id,
+                m.module_name,
+                s.staff_id,
+                s.schedule_date,
+                s.start_time,
+                s.end_time,
+                s.session_type,
+                s.topic,
+                s.status,
+                s.created_by,
+                s.created_at
+            FROM schedules s
+            JOIN courses c ON c.course_id = s.course_id
+            JOIN modules m ON m.module_id = s.module_id
+            WHERE s.staff_id = ?
+            ORDER BY s.schedule_date ASC, s.start_time ASC
+        `;
+
+        const [rs] = await db.execute(sql, [staffId]);
+
+        return res.status(200).json({
+            success: true,
+            data: rs,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
 
 //schedule/:scheduleId
 const getScheduleById = async (req, res) => {
@@ -269,6 +316,7 @@ const deleteScheduleById = async (req, res) => {
 module.exports = {
     addSchedule,
     getSchedules,
+    getMySchedules,
     getScheduleById,
     updateScheduleById,
     deleteScheduleById,
