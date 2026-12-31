@@ -1,6 +1,6 @@
 const db = require('../config/db');
 const jwt = require('jsonwebtoken');
-
+const bcrypt = require('bcryptjs')
 const logIn = async (req, res) => {
   try {
     const { email, password } = req.body || {};
@@ -31,9 +31,8 @@ const logIn = async (req, res) => {
         message: 'Account is inactive. Contact admin.',
       });
     }
-
-    // TODO: Re-enable bcrypt.compare(password, user.password) after testing
-    if (user.password !== password) {
+    const isMatch = await bcrypt.compare(password , user.password)
+    if (!isMatch) {
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password',
